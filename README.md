@@ -40,6 +40,41 @@ Entre las funcionalidades desarrolladas hasta el momento se encuentran:
 - Validación de las filas, columnas y diagonales para identificar al ganador.
 El proyecto continúa en desarrollo, por lo que algunas funcionalidades todavía se encuentran pendientes de implementación.
 
+## Cómo jugar en línea (modo Online)
+
+El juego permite que dos personas jueguen desde dos computadoras conectadas a la misma red, por ejemplo la misma red Wi-Fi de la casa o de la universidad. Una persona crea la partida y la otra se une.
+
+### Crear una partida
+
+1. Abrir el juego y pulsar el botón **EMPEZAR**.
+2. Pulsar **MODO ONLINE**.
+3. Pulsar **CREAR PARTIDA**.
+4. En la pantalla aparecerá una dirección (IP) y un puerto. Compartir esa dirección con la otra persona.
+5. Esperar a que la otra persona se una. Cuando se conecte, el tablero aparecerá automáticamente en las dos computadoras.
+
+### Unirse a una partida
+
+1. Abrir el juego y pulsar el botón **EMPEZAR**.
+2. Pulsar **MODO ONLINE**.
+3. Pulsar **UNIRSE A PARTIDA**.
+4. Escribir la dirección (IP) que compartió la persona que creó la partida.
+5. Pulsar **CONECTAR** y esperar a que aparezca el tablero.
+
+> Si las dos ventanas se abren en la misma computadora (por ejemplo, para probar), en el paso 4 escribir `127.0.0.1`.
+
+### Durante la partida
+
+- Los símbolos X y O se asignan al azar entre los dos jugadores al empezar.
+- Siempre empieza el jugador que tiene X, y cada uno juega en su turno.
+- Si la otra persona se desconecta, el juego avisa y vuelve al menú.
+- El botón **VOLVER** cierra la partida y regresa al menú principal.
+
+### Recomendaciones
+
+- Las dos computadoras deben estar conectadas a la misma red.
+- Si al crear la partida aparece un mensaje de error, volver al menú y volver a intentarlo.
+- La primera vez, Windows puede pedir permiso para permitir la conexión; hay que aceptarlo para poder jugar.
+
 ## Organización del trabajo
 El proyecto se desarrolla entre los tres integrantes del equipo. Para mantener un mejor orden en GitHub, establecimos una forma de identificar los cambios que realiza cada uno mediante los mensajes de los commits indicados como:
 
