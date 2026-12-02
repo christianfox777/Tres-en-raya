@@ -18,8 +18,8 @@ from game_logic import (
     POWERDOWN_2,
     POWERRANDOM_1,
 )
-'''from server import Servidor
-from client import Cliente'''
+from server import Servidor
+from client import Cliente
 
 
 PUERTO = 5050
@@ -324,58 +324,6 @@ def iniciar_partida_local():
 
 
 # Pantallas del modo online
-def mostrar_lobby_online():
-    global partida, mi_simbolo
-
-    cerrar_conexiones()
-    vaciar_cola()
-    partida = None
-    mi_simbolo = None
-    limpiar_ventana()
-
-    n_base, meta = config_local_online
-    titulo = tk.Label(
-        window_title,
-        text="MODO ONLINE",
-        font=(FUENTE_BOTONES, 24),
-        bg=COLOR_FONDO,
-        fg=COLOR_TEXTO,
-    )
-    titulo.place(relx=0.5, rely=0.16, anchor="center")
-
-    sub = tk.Label(
-        window_title,
-        text=f"Base: {n_base} (Matriz {n_base+2}x{n_base+2}) | Ganar con: {meta}",
-        font=("Arial", 13),
-        bg=COLOR_FONDO,
-        fg=COLOR_TEXTO,
-    )
-    sub.place(relx=0.5, rely=0.24, anchor="center")
-
-    boton_crear = tk.Button(
-        window_title,
-        text="CREAR PARTIDA",
-        font=(FUENTE_BOTONES, 18),
-        command=crear_partida_online,
-    )
-    boton_crear.place(relx=0.5, rely=0.43, anchor="center")
-
-    boton_unirse = tk.Button(
-        window_title,
-        text="UNIRSE A PARTIDA",
-        font=(FUENTE_BOTONES, 18),
-        command=unirse_partida_online,
-    )
-    boton_unirse.place(relx=0.5, rely=0.58, anchor="center")
-
-    boton_volver = tk.Button(
-        window_title,
-        text="VOLVER",
-        font=(FUENTE_BOTONES, 14),
-        command=lambda: mostrar_configuracion("online"),
-    )
-    boton_volver.place(relx=0.5, rely=0.78, anchor="center")
-
 
 def obtener_ip_local():
     try:
@@ -436,10 +384,10 @@ def crear_partida_online():
     )
     boton_volver.place(relx=0.5, rely=0.75, anchor="center")
 
-    '''servidor = Servidor()
+    servidor = Servidor()
     servidor.al_conectar = conexion_establecida
     servidor.al_recibir = mensaje_recibido
-    servidor.al_desconectar = rival_desconectado'''
+    servidor.al_desconectar = rival_desconectado
 
     try:
         servidor.iniciar(PUERTO)
@@ -512,12 +460,12 @@ def conectar_guest(ip, texto_estado):
     texto_estado.config(text="Conectando...")
     partida = None
     mi_simbolo = None
-'''cliente = Cliente()
+    cliente = Cliente()
     cliente.al_conectar = conexion_establecida
     cliente.al_recibir = mensaje_recibido
     cliente.al_desconectar = rival_desconectado
     cliente.al_error = error_conexion
-    cliente.conectar(ip, PUERTO)'''
+    cliente.conectar(ip, PUERTO)
 
 
 def iniciar_partida_online_host():
