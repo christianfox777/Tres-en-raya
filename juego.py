@@ -142,7 +142,7 @@ def select_local_peertopeer():
         window_title,
         text="MODO ONLINE",
         font=(FUENTE_BOTONES, 20),
-        command=lambda: mostrar_configuracion("online"),
+        command=mostrar_lobby_online,
     )
     boton_peertopeer.place(relx=0.58, rely=0.5)
 
@@ -155,7 +155,6 @@ def select_local_peertopeer():
     boton_volver.place(relx=0.5, rely=0.8, anchor="center")
 
 
-# Configuracion de tamano inicial N (matriz total (N+2)x(N+2)) y meta para ganar
 def mostrar_configuracion(modo):
     global config_pendiente, config_local_online
     limpiar_ventana()
@@ -230,7 +229,11 @@ def mostrar_configuracion(modo):
             iniciar_partida_local()
         else:
             config_local_online = (n_val, meta_val)
-            mostrar_lobby_online()
+            crear_partida_online()
+
+    destino_volver = (
+        select_local_peertopeer if modo == "local" else mostrar_lobby_online
+    )
 
     boton_ok = tk.Button(
         window_title,
@@ -241,6 +244,49 @@ def mostrar_configuracion(modo):
         command=confirmar,
     )
     boton_ok.place(relx=0.5, rely=0.58, anchor="center")
+
+    boton_volver = tk.Button(
+        window_title,
+        text="VOLVER",
+        font=(FUENTE_BOTONES, 14),
+        command=destino_volver,
+    )
+    boton_volver.place(relx=0.5, rely=0.78, anchor="center")
+
+
+def mostrar_lobby_online():
+    global partida, mi_simbolo
+
+    cerrar_conexiones()
+    vaciar_cola()
+    partida = None
+    mi_simbolo = None
+    limpiar_ventana()
+
+    titulo = tk.Label(
+        window_title,
+        text="MODO ONLINE",
+        font=(FUENTE_BOTONES, 24),
+        bg=COLOR_FONDO,
+        fg=COLOR_TEXTO,
+    )
+    titulo.place(relx=0.5, rely=0.18, anchor="center")
+
+    boton_crear = tk.Button(
+        window_title,
+        text="CREAR PARTIDA",
+        font=(FUENTE_BOTONES, 18),
+        command=lambda: mostrar_configuracion("host"),
+    )
+    boton_crear.place(relx=0.5, rely=0.42, anchor="center")
+
+    boton_unirse = tk.Button(
+        window_title,
+        text="UNIRSE A PARTIDA",
+        font=(FUENTE_BOTONES, 18),
+        command=unirse_partida_online,
+    )
+    boton_unirse.place(relx=0.5, rely=0.58, anchor="center")
 
     boton_volver = tk.Button(
         window_title,
@@ -333,7 +379,9 @@ def mostrar_lobby_online():
 
 def obtener_ip_local():
     try:
-        return socket.gethostbyname(socket.gethostname())
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
     except OSError:
         return "127.0.0.1"
 
