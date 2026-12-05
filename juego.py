@@ -5,6 +5,8 @@ from tkinter import messagebox
 import random
 import queue
 import socket
+from pathlib import Path
+from PIL import Image, ImageTk
 
 from game_logic import (
     Partida,
@@ -25,6 +27,9 @@ from client import Cliente
 PUERTO = 5050
 COLOR_FONDO = "#CCE6F4"
 COLOR_TEXTO = "#175676"
+COLOR_AZULCLARO = "#4AA3C3"
+COLOR_ROJOCLARO = "#D72839"
+COLOR_ROJOOSCURO = "#bb3250"
 FUENTE_BOTONES = "Gill Sans Ultra Bold"
 
 ETIQUETAS_EFECTO = {
@@ -36,8 +41,11 @@ ETIQUETAS_EFECTO = {
     POWERRANDOM_1: "RANDOM ?",
 }
 
+BASE_DIR = Path(__file__).resolve().parent
+RUTA_IMAGEN = BASE_DIR / "imagenes" / "Imagen_Portada_Tresenraya.png"
+
 window_title = tk.Tk()
-window_title.title("Tres en Raya Dinámico")
+window_title.title("Tres en Raya v1.0")
 window_title.geometry("860x780")
 window_title.configure(bg=COLOR_FONDO)
 
@@ -115,6 +123,14 @@ def mostrar_inicio():
     )
     text2.place(relx=0.5, rely=0.228, anchor="center")
 
+    with Image.open(RUTA_IMAGEN) as imagen:
+        imagen = imagen.convert("RGBA")
+    imagen.thumbnail((500, 400), Image.LANCZOS)
+    image1_tk = ImageTk.PhotoImage(imagen)
+    etiqueta_imagen1 = tk.Label(window_title, image=image1_tk, bg=COLOR_FONDO)
+    etiqueta_imagen1.image = image1_tk
+    etiqueta_imagen1.place(relx=0.5, rely=0.47, anchor="center")
+
     boton_empezar = tk.Button(
         window_title,
         text="EMPEZAR",
@@ -135,6 +151,7 @@ def select_local_peertopeer():
         text="MODO LOCAL",
         font=(FUENTE_BOTONES, 20),
         command=lambda: mostrar_configuracion("local"),
+        bg = COLOR_AZULCLARO
     )
     boton_local.place(relx=0.15, rely=0.5)
 
@@ -143,6 +160,7 @@ def select_local_peertopeer():
         text="MODO ONLINE",
         font=(FUENTE_BOTONES, 20),
         command=mostrar_lobby_online,
+        bg = "#4AA3C3"
     )
     boton_peertopeer.place(relx=0.58, rely=0.5)
 
