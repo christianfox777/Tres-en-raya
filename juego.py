@@ -701,7 +701,7 @@ def dibujar_casilla(fila, col, preview_hover=False):
 
     # Mostrar ficha X u O
     if ficha is not None:
-        color_ficha = "#FFFFFF" if ficha == "X" else "#FFE082"
+        color_ficha = "#FFFFFF" if ficha == "X" else COLOR_ROJOCLARO
         cv.create_text(
             w // 2,
             w // 2,
