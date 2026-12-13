@@ -1,5 +1,5 @@
-#Tres en Raya v1.0 Christian Suarez, Nicolas Rivera y Christopher Barreno
-#27.09.2026
+# Tres en Raya v1.0 Christian Suarez, Nicolas Rivera y Christopher Barreno
+# 27.09.2026
 import tkinter as tk
 from tkinter import messagebox
 import random
@@ -42,7 +42,22 @@ ETIQUETAS_EFECTO = {
 }
 
 BASE_DIR = Path(__file__).resolve().parent
-RUTA_IMAGEN = BASE_DIR / "imagenes" / "Imagen_Portada_Tresenraya.png"
+CARPETA_IMAGENES = BASE_DIR / "imagenes"
+RUTA_IMAGEN = CARPETA_IMAGENES / "Imagen_Portada_Tresenraya.jpg"
+
+RUTAS_FICHAS = {
+    "X": CARPETA_IMAGENES / "X_Tres_en_raya.png",
+    "O": CARPETA_IMAGENES / "O_Tres_en_raya.png",
+}
+
+RUTAS_POWERUPS = {
+    POWERUP_1: CARPETA_IMAGENES / "P1_Tres_en_raya.png",
+    POWERUP_2: CARPETA_IMAGENES / "P2_Tres_en_raya.png",
+    POWERUP_3: CARPETA_IMAGENES / "P3_Tres_en_raya.png",
+}
+
+_imagenes_base = {}
+_cache_fotos = {}
 
 window_title = tk.Tk()
 window_title.title("Tres en Raya v1.0")
@@ -66,6 +81,44 @@ cola = queue.Queue()
 config_pendiente = (3, 3)
 # Para modo online: guarda la config ingresada localmente antes de conectar
 config_local_online = (3, 3)
+
+
+def _cargar_imagen_base(clave, ruta):
+    if clave in _imagenes_base:
+        return _imagenes_base[clave]
+
+    ruta_objetivo = ruta
+    if not ruta_objetivo.exists() and clave == "portada":
+        alternativa = CARPETA_IMAGENES / "Imagen_Portada_Tresenraya.png"
+        if alternativa.exists():
+            ruta_objetivo = alternativa
+
+    if not ruta_objetivo.exists():
+        _imagenes_base[clave] = None
+        return None
+
+    with Image.open(ruta_objetivo) as img:
+        _imagenes_base[clave] = img.convert("RGBA")
+    return _imagenes_base[clave]
+
+
+def obtener_foto_escalada(clave, ruta, max_ancho, max_alto):
+    ancho_seguro = max(1, int(max_ancho))
+    alto_seguro = max(1, int(max_alto))
+    llave_cache = (clave, ancho_seguro, alto_seguro)
+
+    if llave_cache in _cache_fotos:
+        return _cache_fotos[llave_cache]
+
+    base = _cargar_imagen_base(clave, ruta)
+    if base is None:
+        return None
+
+    copia = base.copy()
+    copia.thumbnail((ancho_seguro, alto_seguro), Image.Resampling.LANCZOS)
+    foto = ImageTk.PhotoImage(copia)
+    _cache_fotos[llave_cache] = foto
+    return foto
 
 
 def limpiar_ventana():
@@ -103,7 +156,7 @@ def mostrar_inicio():
         bg=COLOR_FONDO,
         fg=COLOR_TEXTO,
     )
-    titulo.place(relx=0.5, rely=0.12, anchor="center")
+    titulo.place(relx=0.5, rely=0.11, anchor="center")
 
     text1 = tk.Label(
         window_title,
@@ -112,7 +165,7 @@ def mostrar_inicio():
         bg=COLOR_FONDO,
         fg=COLOR_TEXTO,
     )
-    text1.place(relx=0.5, rely=0.18, anchor="center")
+    text1.place(relx=0.5, rely=0.17, anchor="center")
 
     text2 = tk.Label(
         window_title,
@@ -121,15 +174,13 @@ def mostrar_inicio():
         bg=COLOR_FONDO,
         fg=COLOR_TEXTO,
     )
-    text2.place(relx=0.5, rely=0.228, anchor="center")
+    text2.place(relx=0.5, rely=0.215, anchor="center")
 
-    with Image.open(RUTA_IMAGEN) as imagen:
-        imagen = imagen.convert("RGBA")
-    imagen.thumbnail((500, 400), Image.LANCZOS)
-    image1_tk = ImageTk.PhotoImage(imagen)
-    etiqueta_imagen1 = tk.Label(window_title, image=image1_tk, bg=COLOR_FONDO)
-    etiqueta_imagen1.image = image1_tk
-    etiqueta_imagen1.place(relx=0.5, rely=0.47, anchor="center")
+    foto_portada = obtener_foto_escalada("portada", RUTA_IMAGEN, 480, 320)
+    if foto_portada is not None:
+        etiqueta_imagen1 = tk.Label(window_title, image=foto_portada, bg=COLOR_FONDO)
+        etiqueta_imagen1.image = foto_portada
+        etiqueta_imagen1.place(relx=0.5, rely=0.48, anchor="center")
 
     boton_empezar = tk.Button(
         window_title,
@@ -139,7 +190,7 @@ def mostrar_inicio():
         fg="#F3F2F2",
         command=select_local_peertopeer,
     )
-    boton_empezar.place(relx=0.5, rely=0.8, anchor="center")
+    boton_empezar.place(relx=0.5, rely=0.81, anchor="center")
 
 
 # Seleccion modo local o modo peer to peer
@@ -151,7 +202,7 @@ def select_local_peertopeer():
         text="MODO LOCAL",
         font=(FUENTE_BOTONES, 20),
         command=lambda: mostrar_configuracion("local"),
-        bg = COLOR_AZULCLARO
+        bg=COLOR_AZULCLARO,
     )
     boton_local.place(relx=0.15, rely=0.5)
 
@@ -160,7 +211,7 @@ def select_local_peertopeer():
         text="MODO ONLINE",
         font=(FUENTE_BOTONES, 20),
         command=mostrar_lobby_online,
-        bg = "#4AA3C3"
+        bg="#4AA3C3",
     )
     boton_peertopeer.place(relx=0.58, rely=0.5)
 
@@ -633,6 +684,7 @@ def _control_local_activo():
 def dibujar_casilla(fila, col, preview_hover=False):
     cv = celdas_canvas[fila][col]
     cv.delete("all")
+    cv.img_ref = None
     w = tamano_celda
 
     desbloqueada = partida.desbloqueadas[fila][col]
@@ -690,25 +742,46 @@ def dibujar_casilla(fila, col, preview_hover=False):
     # Mostrar power-up en la casilla si hay uno y no hay ficha encima
     pu = partida.powerup_en_tablero
     if ficha is None and pu is not None and pu["fila"] == fila and pu["col"] == col:
-        texto_pu = ETIQUETAS_EFECTO.get(pu["tipo"], "PU")
-        cv.create_text(
-            w // 2,
-            w // 2,
-            text=texto_pu,
-            font=("Arial", max(7, w // 7), "bold"),
-            fill="#FFF59D",
+        tipo_pu = pu["tipo"]
+        ruta_pu = RUTAS_POWERUPS.get(tipo_pu)
+        foto_pu = (
+            obtener_foto_escalada(tipo_pu, ruta_pu, int(w * 0.72), int(w * 0.72))
+            if ruta_pu is not None
+            else None
         )
+        if foto_pu is not None:
+            cv.img_ref = foto_pu
+            cv.create_image(w // 2, w // 2, image=foto_pu, anchor="center")
+        else:
+            texto_pu = ETIQUETAS_EFECTO.get(tipo_pu, "PU")
+            cv.create_text(
+                w // 2,
+                w // 2,
+                text=texto_pu,
+                font=("Arial", max(7, w // 7), "bold"),
+                fill="#FFF59D",
+            )
 
     # Mostrar ficha X u O
     if ficha is not None:
-        color_ficha = "#FFFFFF" if ficha == "X" else COLOR_ROJOCLARO
-        cv.create_text(
-            w // 2,
-            w // 2,
-            text=ficha,
-            font=("Arial", max(12, w // 2), "bold"),
-            fill=color_ficha,
+        ruta_ficha = RUTAS_FICHAS.get(ficha)
+        foto_ficha = (
+            obtener_foto_escalada(f"ficha_{ficha}", ruta_ficha, int(w * 0.74), int(w * 0.74))
+            if ruta_ficha is not None
+            else None
         )
+        if foto_ficha is not None:
+            cv.img_ref = foto_ficha
+            cv.create_image(w // 2, w // 2, image=foto_ficha, anchor="center")
+        else:
+            color_ficha = "#FFFFFF" if ficha == "X" else COLOR_ROJOCLARO
+            cv.create_text(
+                w // 2,
+                w // 2,
+                text=ficha,
+                font=("Arial", max(12, w // 2), "bold"),
+                fill=color_ficha,
+            )
 
 
 def texto_estado():
