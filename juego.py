@@ -50,10 +50,15 @@ RUTAS_FICHAS = {
     "O": CARPETA_IMAGENES / "O_Tres_en_raya.png",
 }
 
+CARPETA_POWERUPS = CARPETA_IMAGENES / "PowerUps"
+
 RUTAS_POWERUPS = {
-    POWERUP_1: CARPETA_IMAGENES / "P1_Tres_en_raya.png",
-    POWERUP_2: CARPETA_IMAGENES / "P2_Tres_en_raya.png",
-    POWERUP_3: CARPETA_IMAGENES / "P3_Tres_en_raya.png",
+    POWERUP_1: CARPETA_POWERUPS / "P1_Tres_en_raya.png",
+    POWERUP_2: CARPETA_POWERUPS / "P2_Tres_en_raya.png",
+    POWERUP_3: CARPETA_POWERUPS / "P3_Tres_en_raya.png",
+    POWERDOWN_1: CARPETA_POWERUPS / "PD1_Tres_en_raya.png",
+    POWERDOWN_2: CARPETA_POWERUPS / "PD2_Tres_en_raya.png",
+    POWERRANDOM_1: CARPETA_POWERUPS / "PR_Tres_en_raya.png",
 }
 
 _imagenes_base = {}
@@ -644,7 +649,7 @@ def mostrar_tablero():
                 width=tamano_celda,
                 height=tamano_celda,
                 highlightthickness=1,
-                highlightbackground="#8AB6D6",
+                highlightbackground="#cce6f4",
                 bg=COLOR_FONDO,
                 bd=0,
             )
@@ -711,7 +716,7 @@ def dibujar_casilla(fila, col, preview_hover=False):
 
     if restringida_vista and ficha is None:
         # Negra para quien no puede usarla
-        cv.configure(bg="#111111", cursor="arrow")
+        cv.configure(bg="#404040", cursor="arrow")
         cv.create_text(
             w // 2,
             w // 2,
@@ -722,7 +727,7 @@ def dibujar_casilla(fila, col, preview_hover=False):
         return
 
     # Casilla desbloqueada y no restringida para el jugador actual
-    cv.configure(bg="#2196F3", cursor="cross")
+    cv.configure(bg="#282828", cursor="cross")
 
     # Si el otro jugador la tiene bloqueada, se dibuja gris con rayas para quien si puede usarla
     rival_vista = partida.rival_de(jugador_vista)
